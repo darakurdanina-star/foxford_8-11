@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оливье года</title>
+<style>
+:root{
+  --bg1:#1a1209; --bg2:#2b1d12;
+  --wood:#5a3a22; --wood2:#6e4a2c;
+  --cream:#f4f1e6; --cream2:#e8dcc0;
+  --gold:#ffcf4a; --gold2:#e8b73a;
+  --red:#e8403a; --green:#3bb366;
+  --ink:#2a1d12;
+}
+*{box-sizing:border-box}
+html,body{margin:0; padding:0; min-height:100%}
+body{font-family:'Nunito','Segoe UI',system-ui,-apple-system,sans-serif; color:var(--cream);
+  background:radial-gradient(120% 80% at 50% 0%,#3a2616,#1a1209 70%) fixed;
+  font-size:clamp(15px,2vw,18px); overflow-x:hidden; min-height:100vh}
+button{font-family:inherit; cursor:pointer}
+h1{margin:0}
+/* снег */
+.snow{position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden}
+.snow i{position:absolute; top:-20px; color:#fff; opacity:.7; animation:fall linear infinite; text-shadow:0 0 4px rgba(255,255,255,.5)}
+@keyframes fall{0%{transform:translateY(0)} 100%{transform:translateY(110vh)}}
+@keyframes fadeIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+@keyframes popIn{0%{opacity:0; transform:scale(.85)} 60%{opacity:1; transform:scale(1.04)} 100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* экраны */
+.screen{display:none; position:relative; z-index:2}
+.screen.show{display:block; animation:fadeIn .5s}
+
+/* кнопки */
+.big-btn{border:none; border-radius:14px; padding:14px 22px; font-size:clamp(15px,2vw,18px); font-weight:800;
+  letter-spacing:.2px; transition:transform .12s, box-shadow .15s; box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.big-btn:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.big-btn.gold{background:linear-gradient(180deg,#ffe07a,#e8b73a); color:var(--ink)}
+.big-btn.gold:hover{filter:brightness(1.06)}
+.big-btn.ghost{background:transparent; color:var(--cream); border:2px solid var(--cream2); box-shadow:none}
+.big-btn.ghost:hover{background:rgba(255,255,255,.08)}
+
+/* обложка */
+#cover{min-height:100vh; display:none; align-items:center; justify-content:center; padding:24px}
+#cover.show{display:flex; animation:fadeIn .6s}
+.cover-card{max-width:720px; text-align:center; background:linear-gradient(180deg,rgba(60,40,22,.92),rgba(30,20,11,.95));
+  border:3px solid var(--gold2); border-radius:24px; padding:34px 26px; box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.cover-emo{font-size:clamp(56px,14vw,96px); line-height:1; animation:floaty 3s ease-in-out infinite; filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.cover-card h1{font-size:clamp(30px,7vw,52px); color:var(--gold); margin:8px 0 6px; text-shadow:0 4px 14px rgba(0,0,0,.6)}
+.cover-sub{color:var(--cream2); font-size:clamp(13px,2vw,15px); letter-spacing:2px; text-transform:uppercase; margin-bottom:14px}
+.legend{font-size:clamp(15px,2.4vw,19px); line-height:1.55; color:var(--cream); margin:14px auto 22px; max-width:580px}
+.legend b{color:var(--gold)}
+
+/* общая шапка */
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding:14px clamp(12px,4vw,28px); background:linear-gradient(180deg,rgba(20,12,6,.7),rgba(20,12,6,0))}
+.title-block h1{font-size:clamp(22px,4.5vw,30px); color:var(--gold); text-shadow:0 3px 10px rgba(0,0,0,.5)}
+.progress-pill{background:rgba(255,255,255,.08); border:1px solid var(--cream2); color:var(--cream);
+  padding:8px 14px; border-radius:999px; font-weight:700}
+.progress-pill b{color:var(--gold); font-size:1.1em}
+
+/* кухня */
+.kitchen-stage{display:flex; flex-direction:column; min-height:calc(100vh - 60px); padding:10px clamp(12px,4vw,28px) 14px}
+.stage-center{position:relative; width:100%; flex:1 1 auto; min-height:260px; display:flex; align-items:center; justify-content:center; margin-bottom:8px}
+.bowl-stage{position:relative; width:360px; height:260px; transition:opacity .6s, transform .6s; z-index:2}
+.bowl-stage.hide{opacity:0; transform:scale(.88); pointer-events:none}
+.bowl-back,.bowl-front{position:absolute; inset:0; width:100%; height:100%}
+.bowl-back{z-index:0}
+.bowl-fill{position:absolute; inset:0; z-index:1; transition:opacity .4s; transform-origin:50% 130px}
+.bowl-fill.hide{opacity:0}
+.bowl-front{z-index:2; pointer-events:none}
+.piece{position:absolute; top:0; left:0; border-radius:3px;
+  background-color:var(--pc,#c8965a);
+  background-image:linear-gradient(155deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,.3) 100%);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.55), inset -1px -1px 0 rgba(0,0,0,.22), 0 2px 3px rgba(0,0,0,.45);
+  pointer-events:none; user-select:none}
+.bowl-stage.mixing .bowl-fill{filter:brightness(1.06)}
+.spoon-orbit{position:absolute; left:50%; top:150px; width:0; height:0; z-index:3; opacity:0; pointer-events:none}
+.spoon{position:absolute; left:-22px; top:-104px; font-size:42px; transform:rotate(-18deg); filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.bowl-stage.mixing .spoon-orbit{opacity:1; animation:stir 2.6s linear}
+@keyframes stir{from{transform:rotate(0)} to{transform:rotate(940deg)}}
+.bowl-mixed{position:absolute; inset:0; z-index:1; opacity:0; transform:scale(.7); transition:opacity .5s, transform .5s; pointer-events:none}
+.bowl-mixed.show{opacity:1; transform:scale(1)}
+.bowl-mixed svg{width:100%; height:100%}
+
+/* сервировка */
+.served-stage{position:absolute; inset:0; z-index:4; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:8px}
+.served-stage.show{display:flex; animation:popIn .7s}
+.plate-svg{width:min(420px,92vw); height:auto; filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
+.served-banner{font-size:clamp(18px,3.4vw,26px); font-weight:800; color:var(--gold); text-align:center;
+  max-width:680px; text-shadow:0 3px 10px rgba(0,0,0,.6); line-height:1.3}
+
+/* доска с ингредиентами */
+.board-wrap{flex:0 0 auto; transition:opacity .5s}
+.kitchen-stage.answering .board-wrap{display:none}
+.board-wrap.hide{opacity:0; height:0; overflow:hidden}
+.board{display:grid; grid-template-columns:repeat(6,1fr); gap:10px; max-width:880px; margin:0 auto 14px}
+.ing-card{--ic:var(--gold); background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+  border:2px solid var(--ic); border-radius:14px; padding:10px 6px; color:var(--cream); display:flex; flex-direction:column;
+  align-items:center; gap:3px; transition:transform .12s, box-shadow .15s, background .15s; position:relative}
+.ing-card:hover{transform:translateY(-3px); box-shadow:0 8px 18px rgba(0,0,0,.35); background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06))}
+.ing-card:active{transform:translateY(0)}
+.ing-emoji{font-size:clamp(26px,5vw,36px); line-height:1}
+.ing-name{font-weight:800; font-size:clamp(12px,1.8vw,15px)}
+.ing-role{font-size:clamp(10px,1.5vw,12px); color:var(--cream2); text-align:center; line-height:1.15}
+.ing-check{position:absolute; top:4px; right:6px; background:var(--green); color:#fff; width:20px; height:20px;
+  border-radius:50%; font-size:12px; font-weight:900; display:none; align-items:center; justify-content:center}
+.ing-card.done{opacity:.62}
+.ing-card.done .ing-check{display:flex}
+.kitchen-actions{text-align:center; padding:6px 0 4px}
+/* нижняя панель ингредиента (вопрос виден, миска с падающими кубиками — сверху) */
+.ing-panel{display:none; flex:0 0 auto; max-width:780px; margin:14px auto 6px; background:linear-gradient(180deg,rgba(60,40,22,.97),rgba(28,18,10,.98));
+  border:2px solid var(--gold2); border-radius:18px; padding:14px 16px 16px; box-shadow:0 -6px 26px rgba(0,0,0,.45)}
+.ing-panel.show{display:block; animation:fadeIn .3s}
+.ing-panel-head{display:flex; align-items:center; gap:12px; margin-bottom:10px}
+.ing-panel-emoji{--ic:var(--gold); font-size:clamp(28px,6vw,42px); line-height:1; filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.ing-panel-title{color:var(--gold); font-size:clamp(16px,3vw,22px); font-weight:800; line-height:1.1}
+.ing-panel-role{color:var(--cream2); font-size:clamp(11px,1.8vw,13px)}
+.ing-panel-x{margin-left:auto; background:rgba(255,255,255,.1); border:1px solid var(--cream2); color:var(--cream);
+  width:36px; height:36px; border-radius:50%; font-size:20px; line-height:1; font-weight:700; flex:0 0 auto}
+.ing-panel-x:hover{background:rgba(255,255,255,.2)}
+.ing-panel-q{font-size:clamp(15px,2.4vw,19px); line-height:1.35; font-weight:700; margin:0 0 10px; padding:9px 13px;
+  background:rgba(255,207,74,.13); border-left:3px solid var(--gold); border-radius:6px; color:var(--cream)}
+
+/* модалка ингредиента */
+.overlay{position:fixed; inset:0; z-index:70; background:rgba(8,5,2,.78); display:none;
+  align-items:center; justify-content:center; padding:16px}
+.overlay.show{display:flex; animation:fadeIn .25s}
+.modal,.cookie-card{background:linear-gradient(180deg,#2a1d12,#1c130a); border:3px solid var(--gold2);
+  border-radius:20px; padding:22px clamp(16px,4vw,26px); max-width:560px; width:100%;
+  max-height:92vh; overflow-y:auto; text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.modal-emoji{--ic:var(--gold); font-size:clamp(40px,9vw,56px); line-height:1; filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.modal-title{color:var(--gold); font-size:clamp(22px,4vw,28px); margin:4px 0 2px}
+.modal-role{color:var(--cream2); font-size:clamp(12px,2vw,14px); margin-bottom:10px}
+.modal-q{font-size:clamp(16px,2.6vw,20px); line-height:1.4; margin:0 0 14px; font-weight:700}
+.ans-progress{color:var(--cream2); margin-bottom:8px}
+.ans-progress b{color:var(--gold); font-size:1.15em}
+.ans-list{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; min-height:10px; margin-bottom:12px}
+.ans-chip{background:rgba(255,207,74,.18); border:1px solid var(--gold2); color:var(--cream);
+  padding:5px 11px; border-radius:999px; font-size:clamp(12px,1.8vw,14px); animation:popIn .25s}
+.ans-ex-label{color:var(--cream2); font-size:clamp(12px,1.8vw,14px); margin-bottom:6px}
+.ans-examples{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:12px}
+.ex-chip{--ic:var(--gold); background:#fff; color:var(--ink); border:2px solid var(--ic);
+  border-radius:12px; padding:8px 12px; font-size:clamp(12px,1.8vw,14px); font-weight:700; transition:transform .1s, background .15s}
+.ex-chip:hover{background:var(--ic); color:#fff; transform:translateY(-1px)}
+.ans-input-row{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:10px}
+.ans-input{flex:1 1 220px; max-width:340px; padding:11px 13px; font-size:clamp(14px,2vw,16px); border:2px solid var(--gold2);
+  border-radius:12px; font-family:inherit; outline:none; background:#fffef0; color:var(--ink)}
+.ans-input:focus{box-shadow:0 0 0 3px rgba(255,207,74,.4)}
+.ing-feedback{min-height:18px; font-weight:700; margin-bottom:6px; font-size:clamp(14px,2vw,16px)}
+.ing-feedback .ok{color:var(--green)}
+.modal-btns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+
+/* печеньки */
+#cookiesScreen.show{animation:fadeIn .5s}
+.cookies-sub{text-align:center; max-width:680px; margin:6px auto 16px; font-size:clamp(15px,2.4vw,18px); line-height:1.5; color:var(--cream)}
+.cookies-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; max-width:880px; margin:0 auto 18px}
+.cookie{background:linear-gradient(180deg,#e8b25a,#b8782e); border:3px solid #6e4216; border-radius:50%;
+  aspect-ratio:1/1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+  color:#fff; position:relative; transition:transform .12s, filter .15s; box-shadow:0 5px 0 rgba(0,0,0,.25), inset 0 0 12px rgba(0,0,0,.25)}
+.cookie:hover:not(.opened){transform:translateY(-3px) scale(1.03); filter:brightness(1.08)}
+.cookie:active{transform:translateY(1px)}
+.ck-emoji{font-size:clamp(30px,7vw,46px); line-height:1; filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.ck-num{font-size:clamp(11px,2vw,14px); font-weight:900; background:rgba(0,0,0,.35); padding:1px 7px; border-radius:999px; margin-top:-4px}
+.cookie.opened{opacity:.4; filter:grayscale(.6); cursor:default}
+.cookie.opened::after{content:'✨'; position:absolute; top:4px; right:6px; font-size:16px}
+.cookies-actions{text-align:center}
+
+/* разлом печенья */
+.cookie-card{text-align:center}
+.cookie-break{position:relative; width:96px; height:96px; margin:6px auto 12px}
+.ck-half{position:absolute; top:0; left:0; font-size:96px; line-height:1; transition:transform .55s cubic-bezier(.2,.7,.4,1), opacity .55s}
+.ck-left{clip-path:inset(0 50% 0 0)}
+.ck-right{clip-path:inset(0 0 0 50%)}
+.breaking .ck-left{transform:translate(-44px,34px) rotate(-32deg); opacity:0}
+.breaking .ck-right{transform:translate(44px,34px) rotate(32deg); opacity:0}
+.fortune-paper{transform:scale(0); opacity:0; transition:transform .45s cubic-bezier(.2,1.4,.4,1) .12s, opacity .35s .12s;
+  background:linear-gradient(180deg,#fffdf2,#f0e6c8); color:var(--ink); border:2px dashed var(--gold2);
+  border-radius:14px; padding:18px 18px; margin:0 auto 14px; max-width:440px; box-shadow:0 8px 20px rgba(0,0,0,.4); position:relative}
+.fortune-paper::before{content:'🥠'; position:absolute; top:-18px; left:50%; transform:translateX(-50%); font-size:30px; background:#1c130a; padding:0 8px; border-radius:50%}
+.show-paper .fortune-paper{transform:scale(1); opacity:1}
+.fortune-num{font-weight:900; color:var(--gold2); margin-bottom:8px; font-size:clamp(14px,2vw,16px)}
+.fortune-text{font-size:clamp(16px,2.6vw,20px); line-height:1.45; font-weight:600}
+
+@media(max-width:640px){
+  .board{grid-template-columns:repeat(3,1fr); gap:8px}
+  .bowl-stage{transform:scale(.82); transform-origin:top center; margin-bottom:-48px}
+  .kitchen-stage{padding-bottom:8px}
+}
+@media(max-width:380px){
+  .cookies-grid{grid-template-columns:repeat(5,1fr); gap:7px}
+  .cookie{border-width:2px}
+}
+</style>
+</head>
+<body>
+<div class="snow" id="fall"></div>
+
+<!-- ОБЛОЖКА -->
+<section id="cover" class="screen show">
+  <div class="cover-card">
+    <div class="cover-emo">🥗</div>
+    <div class="cover-sub">Новогодний классный час</div>
+    <h1>Оливье года</h1>
+    <p class="legend">Совсем скоро мы все сядем за новогодние столы, где главную роль займёт самое новогоднее блюдо — <b>оливье</b>! Давайте сегодня приготовим собственное оливье из воспоминаний нашего класса. Готовы резать салат?</p>
+    <button class="big-btn gold" id="startBtn">Готовы резать салат? 🔪</button>
+  </div>
+</section>
+
+<!-- КУХНЯ -->
+<section id="kitchen" class="screen">
+  <header class="topbar">
+    <div class="title-block"><h1>🥗 Оливье года</h1></div>
+    <div class="progress-pill">Ингредиентов нарезано: <b id="ingDoneCount">0</b>/6</div>
+  </header>
+  <div class="kitchen-stage" id="kitchenStage">
+    <div class="stage-center">
+      <div class="bowl-stage" id="bowlStage">
+        <!-- задняя стенка миски -->
+        <svg class="bowl-back" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="bowlG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#d9c79a"/></linearGradient>
+            <radialGradient id="wellG" cx="0.5" cy="0.15" r="0.75"><stop offset="0" stop-color="#241812"/><stop offset="1" stop-color="#100a06"/></radialGradient>
+          </defs>
+          <ellipse cx="180" cy="242" rx="152" ry="16" fill="rgba(0,0,0,.35)"/>
+          <path d="M40,86 Q40,232 180,236 Q320,232 320,86 Z" fill="url(#bowlG)" stroke="#b89a5e" stroke-width="2"/>
+          <ellipse cx="180" cy="86" rx="140" ry="22" fill="url(#wellG)"/>
+        </svg>
+        <!-- кусочки (физика) -->
+        <div class="bowl-fill" id="bowlFill"></div>
+        <!-- перемешанная масса -->
+        <div class="bowl-mixed" id="bowlMixed">
+          <svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid meet">
+            <defs><linearGradient id="mixG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f2e2"/><stop offset="1" stop-color="#e2d4b0"/></linearGradient></defs>
+            <path d="M62,150 Q92,88 180,84 Q268,88 298,150 Q278,200 180,205 Q82,200 62,150 Z" fill="url(#mixG)" stroke="#c9b98a" stroke-width="2"/>
+            <circle cx="118" cy="138" r="5" fill="#ff8a3a"/><circle cx="206" cy="118" r="5" fill="#4cae4c"/>
+            <circle cx="244" cy="150" r="4" fill="#8a5a2a"/><circle cx="158" cy="162" r="4" fill="#3bb366"/>
+            <circle cx="216" cy="170" r="5" fill="#ff8a3a"/><circle cx="138" cy="120" r="4" fill="#ffcf4a"/>
+            <circle cx="186" cy="150" r="4" fill="#4cae4c"/><circle cx="260" cy="130" r="4" fill="#ff8a3a"/>
+            <circle cx="170" cy="175" r="4" fill="#8a5a2a"/><circle cx="230" cy="158" r="4" fill="#3bb366"/>
+            <circle cx="150" cy="148" r="3.5" fill="#ffcf4a"/><circle cx="200" cy="135" r="3.5" fill="#8a5a2a"/>
+            <circle cx="250" cy="170" r="4" fill="#4cae4c"/><circle cx="120" cy="160" r="3.5" fill="#ff8a3a"/>
+            <text x="206" y="112" font-size="20">🌿</text>
+          </svg>
+        </div>
+        <!-- ободок миски (поверх кусочков) -->
+        <svg class="bowl-front" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid meet">
+          <defs><linearGradient id="rimG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#e6d3a0"/></linearGradient></defs>
+          <ellipse cx="180" cy="86" rx="140" ry="22" fill="url(#rimG)" stroke="#c9aa66" stroke-width="2"/>
+          <ellipse cx="180" cy="86" rx="140" ry="22" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>
+        </svg>
+        <!-- ложка -->
+        <div class="spoon-orbit"><span class="spoon">🥄</span></div>
+      </div>
+      <!-- сервировка (после перемешивания) -->
+      <div class="served-stage" id="servedStage">
+        <svg class="plate-svg" viewBox="0 0 420 320" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <radialGradient id="plateG" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#e2d4ad"/></radialGradient>
+            <linearGradient id="olivG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f2e2"/><stop offset="1" stop-color="#e0d2ac"/></linearGradient>
+          </defs>
+          <ellipse cx="210" cy="292" rx="182" ry="20" fill="rgba(0,0,0,.35)"/>
+          <ellipse cx="210" cy="212" rx="172" ry="78" fill="url(#plateG)" stroke="#d8c9a0" stroke-width="3"/>
+          <ellipse cx="210" cy="212" rx="150" ry="66" fill="none" stroke="#e8dcc0" stroke-width="2" opacity=".6"/>
+          <ellipse cx="210" cy="234" rx="142" ry="16" fill="rgba(55,36,16,.32)"/>
+          <path d="M80,214 Q108,108 210,102 Q312,108 340,214 Q300,232 210,234 Q120,232 80,214 Z" fill="url(#olivG)" stroke="#b89a5e" stroke-width="2.5"/>
+          <circle cx="130" cy="170" r="6" fill="#ff8a3a"/><circle cx="180" cy="148" r="5" fill="#4cae4c"/>
+          <circle cx="240" cy="168" r="5" fill="#8a5a2a"/><circle cx="155" cy="195" r="5" fill="#3bb366"/>
+          <circle cx="262" cy="200" r="6" fill="#ff8a3a"/><circle cx="200" cy="185" r="5" fill="#ffcf4a"/>
+          <circle cx="120" cy="200" r="5" fill="#4cae4c"/><circle cx="290" cy="170" r="5" fill="#ff8a3a"/>
+          <circle cx="225" cy="140" r="4" fill="#3bb366"/><circle cx="170" cy="120" r="4" fill="#8a5a2a"/>
+          <circle cx="100" cy="180" r="4" fill="#ffcf4a"/><circle cx="275" cy="190" r="4" fill="#4cae4c"/>
+          <circle cx="195" cy="160" r="4" fill="#8a5a2a"/><circle cx="220" cy="200" r="4" fill="#ff8a3a"/>
+          <circle cx="160" cy="170" r="3.5" fill="#3bb366"/><circle cx="245" cy="180" r="3.5" fill="#ffcf4a"/>
+          <text x="200" y="140" font-size="26">🌿</text>
+        </svg>
+        <div class="served-banner">Оливье класса: Рецепт, который не повторить!</div>
+        <button class="big-btn gold" id="toCookiesBtn">К чаю 🥠</button>
+      </div>
+    </div>
+    <div class="board-wrap" id="boardWrap">
+      <div class="board" id="board"></div>
+      <div class="kitchen-actions">
+        <button class="big-btn gold" id="mixBtn" style="display:none">Смешать 🥄</button>
+      </div>
+    </div>
+    <!-- нижняя панель: вопрос и ввод ответов (миска с падающими кубиками видна сверху) -->
+    <div class="ing-panel" id="ingPanel">
+      <div class="ing-panel-head">
+        <div class="ing-panel-emoji" id="ingEmoji">🥔</div>
+        <div>
+          <div class="ing-panel-title" id="ingName"></div>
+          <div class="ing-panel-role" id="ingRole"></div>
+        </div>
+        <button class="ing-panel-x" id="ingClose" title="Закрыть" aria-label="Закрыть">×</button>
+      </div>
+      <div class="ing-panel-q" id="ingQ"></div>
+      <div class="ans-progress">Нарезано: <b id="ansCount">0</b> / 3 <span style="opacity:.7">(минимум ответов)</span></div>
+      <div class="ans-list" id="ansList"></div>
+      <div class="ans-ex-label">Быстрые ответы — можно нажать или вписать свой:</div>
+      <div class="ans-examples" id="ingExamples"></div>
+      <div class="ans-input-row">
+        <input type="text" id="ansInput" class="ans-input" placeholder="Запишите ответ ученика…" autocomplete="off">
+        <button id="ansAdd" class="big-btn gold">Нарезать 🔪</button>
+      </div>
+      <div class="ing-feedback" id="ingFeedback"></div>
+      <div class="modal-btns">
+        <button id="ingDone" class="big-btn gold" style="display:none">Готово ✅</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ПЕЧЕНЬКИ -->
+<section id="cookiesScreen" class="screen">
+  <header class="topbar"><div class="title-block"><h1>🥠 Печеньки с предсказаниями</h1></div></header>
+  <p class="cookies-sub">Салат готов — мы садимся за праздничный стол. А к чаю у нас печеньки с предсказаниями! Назовите число от 1 до 20 и получите своё предсказание.</p>
+  <div class="cookies-grid" id="cookiesGrid"></div>
+  <div class="cookies-actions"><button class="big-btn ghost" id="cookiesReset">Сбросить печеньки 🔄</button></div>
+</section>
+
+<!-- МОДАЛКА ПЕЧЕНЬКИ -->
+<div class="overlay" id="cookieOverlay">
+  <div class="cookie-card" id="cookieCard">
+    <div class="cookie-break" id="cookieBreak">
+      <span class="ck-half ck-left">🥠</span>
+      <span class="ck-half ck-right">🥠</span>
+    </div>
+    <div class="fortune-paper">
+      <div class="fortune-num">Печенька №<span id="cookieNum"></span></div>
+      <div class="fortune-text" id="fortuneText"></div>
+    </div>
+    <button class="big-btn gold" id="cookieClose">Закрыть</button>
+  </div>
+</div>
+
+<script>
+const INGS = [{"emoji": "🥔", "color": "#c8965a", "name": "Картошка", "role": "Основа года", "q": "Что было \"главным ингредиентом\" нашего года? То, чего было больше всего или что занимало наши мысли чаще всего?", "examples": ["Подготовка к экзаменам", "Школьные мероприятия", "Бесконечные уроки"]}, {"emoji": "🥕", "color": "#ff8a3a", "name": "Морковь", "role": "Яркие моменты", "q": "Самое смешное или запоминающееся событие?", "examples": ["Шутка на уроке", "День рождения одноклассника", "Неожиданный сюрприз"]}, {"emoji": "🟢", "color": "#3bb366", "name": "Горошек", "role": "Мелочи, которые запомним", "q": "Что из школьной жизни останется в памяти?", "examples": ["Мемы в чате", "Общие стикеры", "Яркие фестивали"]}, {"emoji": "🥚", "color": "#ffd84a", "name": "Яйцо", "role": "Что нас связывает", "q": "Что держит наш класс вместе?", "examples": ["Взаимовыручка", "Общие шутки", "Дружба"]}, {"emoji": "🥒", "color": "#4cae4c", "name": "Огурцы", "role": "Солёные моменты", "q": "Были ли трудности, которые мы преодолели?", "examples": ["Сложные домашки", "Споры на уроках", "Дедлайны контрольных"]}, {"emoji": "🥄", "color": "#f4f1e6", "name": "Майонез", "role": "Атмосфера", "q": "Какой «соус» у нашего класса?", "examples": ["Дружелюбный", "Дерзкий, но добрый", "Непредсказуемый"]}];
+const PREDS = ["Твоя суперсила в новом году — находить нестандартные решения там, где другие видят тупик.", "Грядёт встреча, которая изменит твой взгляд на привычные вещи.", "Удача будет на твоей стороне, особенно когда ты этого не ждёшь.", "Твои мечты ближе, чем кажется. Главное — не останавливайся.", "В этом году ты найдёшь то, что долго искал, — и не там, где ожидал.", "Один разговор поменяет твои планы — и к лучшему.", "Тебя ждёт успех в деле, за которое ты боялся взяться.", "Новый человек зажжёт в тебе идею, которая не отпустит надолго.", "Этот год приведёт к тебе учителя в неожиданном лице — прислушайся.", "Твоя настойчивость принесёт результат, который удивит даже тебя.", "Жди новость, которая развернёт тебя к тому, чего ты по-настоящему хочешь.", "Ты сделаешь первый шаг к мечте, которую долго откладывал.", "В тебе дремлет лидер — в этом году появится повод это проверить.", "Ты поймёшь, кем хочешь стать.", "Тебя ждёт момент, когда всё встанет на места. Не упусти его.", "Маленькое доброе дело вернётся к тебе большим, чем ты ожидал.", "В этом году ты перестанешь сомневаться в том, что и так умеешь хорошо.", "Твоя жизнь станет похожа на крутой сериал — с неожиданными поворотами и хэппи-эндом.", "Случайность приведёт тебя к людям, с которыми захочется идти дальше.", "Ты найдёшь новое хобби."];
+let ingState = INGS.map(function(){return {done:false,count:0,answers:[]};});
+let pieces = [];
+let pile = 0;
+let physRun = false;
+let stirring = false;
+let stirT = 0;
+let opened = [];
+let curIng = -1;
+
+/* ---------- звук (только эффекты, без озвучки) ---------- */
+function ac(){var c=window._ac; if(!c){try{c=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;} window._ac=c;} if(c.state==='suspended')c.resume(); return c;}
+function tone(freq,dur,type,vol,when){try{var c=ac();if(!c)return;var t=c.currentTime+(when||0);var o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||0.2,t+0.012);g.gain.exponentialRampToValueAtTime(0.001,t+(dur||0.2));o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+(dur||0.2)+0.03);}catch(e){}}
+function noise(dur,vol,freq,q,when){try{var c=ac();if(!c)return;var t=c.currentTime+(when||0);var len=Math.floor(c.sampleRate*dur);var buf=c.createBuffer(1,len,c.sampleRate);var d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.5);var n=c.createBufferSource();n.buffer=buf;var f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq||1000;f.Q.value=q||1;var g=c.createGain();g.gain.value=vol||0.3;n.connect(f);f.connect(g);g.connect(c.destination);n.start(t);n.stop(t+dur+0.02);}catch(e){}}
+/* Звук нарезки */
+function chop(){ tone(190,0.10,'sine',0.18,0); tone(110,0.14,'sine',0.13,0.04); }
+/* Звук падения кусочка в миску */
+function plop(){ tone(420,0.06,'sine',0.12,0); tone(280,0.08,'sine',0.1,0.04); }
+/* Звук разлома печеньки */
+function crunch(){ noise(0.16,0.3,520,0.7); noise(0.1,0.22,1400,1.1,0.04); tone(120,0.05,'square',0.1,0); }
+/* Звук готовности блюда */
+function ding(){ tone(880,0.18,'triangle',0.22,0); tone(1320,0.22,'triangle',0.16,0.05); }
+/* Звук появления печеньки */
+function popSnd(){ tone(660,0.08,'triangle',0.18,0); tone(990,0.12,'triangle',0.15,0.07); }
+/* Звук перемешивания */
+var stirId=null;
+function stirSnd(){var i=0; stirId=setInterval(function(){tone(240+Math.random()*120,0.05,'sine',0.04); i++; if(i>44)clearInterval(stirId);},60);}
+
+/* ---------- снег ---------- */
+(function(){var f=document.getElementById('fall');var fl=['❄','❅','❆','•'];for(var i=0;i<36;i++){var e=document.createElement('i');e.textContent=fl[Math.floor(Math.random()*fl.length)];e.style.left=Math.random()*100+'%';e.style.animationDuration=(4+Math.random()*5)+'s';e.style.animationDelay=(Math.random()*6)+'s';e.style.fontSize=(10+Math.random()*10)+'px';f.appendChild(e);}})();
+
+/* ---------- навигация ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('show');});document.getElementById(id).classList.add('show');}
+function closeOverlay(id){document.getElementById(id).classList.remove('show');}
+
+document.getElementById('startBtn').addEventListener('click',function(){ac();show('kitchen');buildBoard();});
+
+/* ---------- доска ингредиентов ---------- */
+function buildBoard(){var b=document.getElementById('board');b.innerHTML='';INGS.forEach(function(ing,i){var c=document.createElement('button');c.className='ing-card';c.dataset.i=i;c.style.setProperty('--ic',ing.color);c.innerHTML='<span class="ing-emoji">'+ing.emoji+'</span><span class="ing-name">'+ing.name+'</span><span class="ing-role">'+ing.role+'</span><span class="ing-check">✓</span>';c.addEventListener('click',function(){openIng(i);});b.appendChild(c);});updateIngCount();}
+function updateIngCount(){var d=ingState.filter(function(s){return s.done;}).length;document.getElementById('ingDoneCount').textContent=d;var m=document.getElementById('mixBtn');if(d===INGS.length){m.style.display='inline-block';}}
+
+/* ---------- модалка ингредиента ---------- */
+function openIng(i){curIng=i;var s=ingState[i],ing=INGS[i];
+  var em=document.getElementById('ingEmoji');em.textContent=ing.emoji;em.style.setProperty('--ic',ing.color);
+  document.getElementById('ingName').textContent=ing.name;
+  document.getElementById('ingRole').textContent=ing.role+' · '+ing.name;
+  document.getElementById('ingQ').textContent=ing.q;
+  var ex=document.getElementById('ingExamples');ex.innerHTML='';
+  ing.examples.forEach(function(txt){var c=document.createElement('button');c.className='ex-chip';c.textContent=txt;c.style.setProperty('--ic',ing.color);c.addEventListener('click',function(){addAnswer(i,txt);});ex.appendChild(c);});
+  renderAnswers(i);
+  document.getElementById('ingFeedback').innerHTML='';
+  document.getElementById('ingDone').style.display = s.count>=3?'inline-block':'none';
+  document.getElementById('ingPanel').classList.add('show');
+  document.getElementById('kitchenStage').classList.add('answering');
+  setTimeout(function(){var inp=document.getElementById('ansInput');if(inp)inp.focus();},120);
+}
+function renderAnswers(i){var s=ingState[i];var list=document.getElementById('ansList');list.innerHTML='';s.answers.forEach(function(a){var c=document.createElement('span');c.className='ans-chip';c.textContent=a;list.appendChild(c);});document.getElementById('ansCount').textContent=s.count;}
+function addAnswer(i,txt){txt=(txt||'').trim();if(!txt)return;var s=ingState[i];s.answers.push(txt);s.count++;renderAnswers(i);chop();for(var k=0;k<5;k++){(function(k){setTimeout(function(){spawnPiece(i);},k*70);})(k);}var fb=document.getElementById('ingFeedback');if(s.count<3){fb.innerHTML='<span class="ok">Кусочек в миске! Ещё '+(3-s.count)+'.</span>';}else if(s.count===3){fb.innerHTML='<span class="ok">Отлично, минимум набран! Можно «Готово» или ещё нарезать.</span>';}else{fb.innerHTML='<span class="ok">Ещё один кусочек! Так ещё вкуснее.</span>';}if(s.count>=3){document.getElementById('ingDone').style.display='inline-block';}var inp=document.getElementById('ansInput');if(inp){inp.value='';inp.focus();}}
+document.getElementById('ansAdd').addEventListener('click',function(){addAnswer(curIng,document.getElementById('ansInput').value);});
+document.getElementById('ansInput').addEventListener('keydown',function(e){if(e.key==='Enter')addAnswer(curIng,this.value);});
+document.getElementById('ingDone').addEventListener('click',function(){if(ingState[curIng].count<3)return;ingState[curIng].done=true;document.getElementById('ingPanel').classList.remove('show');document.getElementById('kitchenStage').classList.remove('answering');var card=document.querySelector('.ing-card[data-i="'+curIng+'"]');if(card)card.classList.add('done');updateIngCount();});
+document.getElementById('ingClose').addEventListener('click',function(){document.getElementById('ingPanel').classList.remove('show');document.getElementById('kitchenStage').classList.remove('answering');});
+
+/* ---------- физика кусочков ---------- */
+var GRAV=0.45, MINX=72, MAXX=268;
+function spawnPiece(i){var fill=document.getElementById('bowlFill');var ing=INGS[i];var el=document.createElement('div');el.className='piece';var size=14+Math.floor(Math.random()*4);el.style.width=size+'px';el.style.height=size+'px';el.style.setProperty('--pc',ing.color);var x=80+Math.random()*160;var y=8;el.style.transform='translate('+x+'px,'+y+'px) rotate('+(Math.random()*30-15)+'deg)';fill.appendChild(el);pieces.push({el:el,size:size,x:x,y:y,vx:Math.random()*3-1.5,vy:Math.random()*2,settled:false,bounces:0,rot:Math.random()*30-15,vr:Math.random()*4-2});startPhys();}
+var FLOOR=212, RIMCAP=72, STIRCX=180, STIRCY=140;
+function settleY(p){var s=p.size;var support=FLOOR;for(var k=0;k<pieces.length;k++){var q=pieces[k];if(q===p||!q.settled)continue;if(q.x<p.x+s&&q.x+q.size>p.x){if(q.y<support)support=q.y;}}var y=support-s;if(y<RIMCAP)y=RIMCAP;return y;}
+function startPhys(){if(physRun)return;physRun=true;requestAnimationFrame(step);}
+function step(){
+  if(stirring){
+    stirT++;
+    for(var k=0;k<pieces.length;k++){var p=pieces[k];
+      p.a+=p.angVel;
+      var r=p.r0+Math.sin((stirT+p.ph)*0.18)*4;
+      var nx=STIRCX+r*Math.cos(p.a)-p.size/2;
+      var ny=STIRCY+r*Math.sin(p.a)-p.size/2;
+      if(nx<74)nx=74; if(nx>264-p.size)nx=264-p.size;
+      if(ny<76)ny=76; if(ny>200-p.size)ny=200-p.size;
+      p.x=nx;p.y=ny;
+      p.el.style.transform='translate('+nx.toFixed(1)+'px,'+ny.toFixed(1)+'px) rotate('+((p.a*180/Math.PI)%360).toFixed(1)+'deg)';
+    }
+    requestAnimationFrame(step);return;
+  }
+  var any=false;
+  for(var k=0;k<pieces.length;k++){var p=pieces[k];if(p.settled)continue;any=true;
+    var ry=settleY(p);
+    p.vy+=GRAV;p.y+=p.vy;p.x+=p.vx;p.vx*=0.99;p.rot+=p.vr;p.vr*=0.95;
+    if(p.x<MINX){p.x=MINX;p.vx=Math.abs(p.vx)*0.5;}
+    if(p.x>MAXX){p.x=MAXX;p.vx=-Math.abs(p.vx)*0.5;}
+    if(p.y>=ry){p.y=ry;if(p.bounces<2&&p.vy>1.2){p.vy=-p.vy*0.3;p.bounces++;p.vx*=0.5;p.vr*=0.5;plop();}else{p.settled=true;pile++;p.vr=0;p.rot=Math.round(p.rot/15)*15;}}
+    p.el.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px) rotate('+p.rot.toFixed(1)+'deg)';
+  }
+  if(any)requestAnimationFrame(step);else physRun=false;
+}
+
+/* ---------- перемешивание ---------- */
+document.getElementById('mixBtn').addEventListener('click',mix);
+function mix(){var stage=document.getElementById('bowlStage');if(stage.classList.contains('mixing'))return;stage.classList.add('mixing');stirSnd();
+  stirring=true;stirT=0;
+  for(var k=0;k<pieces.length;k++){var p=pieces[k];var pcx=p.x+p.size/2,pcy=p.y+p.size/2;p.r0=Math.hypot(pcx-STIRCX,pcy-STIRCY);p.a=Math.atan2(pcy-STIRCY,pcx-STIRCX);p.angVel=0.09+Math.random()*0.05;p.ph=Math.random()*6.28;}
+  startPhys();
+  setTimeout(function(){stirring=false;document.getElementById('bowlFill').classList.add('hide');document.getElementById('bowlMixed').classList.add('show');},2600);
+  setTimeout(function(){document.getElementById('bowlStage').classList.add('hide');document.getElementById('boardWrap').classList.add('hide');document.getElementById('mixBtn').style.display='none';document.getElementById('servedStage').classList.add('show');ding();},3600);
+}
+document.getElementById('toCookiesBtn').addEventListener('click',function(){show('cookiesScreen');buildCookies();});
+
+/* ---------- печеньки ---------- */
+function buildCookies(){var g=document.getElementById('cookiesGrid');g.innerHTML='';for(var n=1;n<=20;n++){var b=document.createElement('button');b.className='cookie';b.dataset.n=n;b.innerHTML='<span class="ck-emoji">🥠</span><span class="ck-num">'+n+'</span>';if(opened.indexOf(n)>=0)b.classList.add('opened');b.addEventListener('click',function(){openCookie(parseInt(this.dataset.n,10));});g.appendChild(b);}}
+function openCookie(n){if(opened.indexOf(n)>=0)return;opened.push(n);var cardBtn=document.querySelector('.cookie[data-n="'+n+'"]');if(cardBtn)cardBtn.classList.add('opened');
+  document.getElementById('cookieNum').textContent=n;
+  document.getElementById('fortuneText').textContent=PREDS[n-1];
+  var br=document.getElementById('cookieBreak');var card=document.getElementById('cookieCard');
+  br.classList.remove('breaking');card.classList.remove('show-paper');
+  document.getElementById('cookieOverlay').classList.add('show');
+  void br.offsetWidth;
+  br.classList.add('breaking');card.classList.add('show-paper');crunch();popSnd();
+}
+document.getElementById('cookieClose').addEventListener('click',function(){closeOverlay('cookieOverlay');});
+document.getElementById('cookiesReset').addEventListener('click',function(){opened=[];buildCookies();});
+</script>
+</body>
+</html>
